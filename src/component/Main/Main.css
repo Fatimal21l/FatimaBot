@@ -1,0 +1,352 @@
+.main{
+    flex:1;
+    min-height: 100vh;
+    padding-bottom: 15vh;
+    position: relative;
+    box-sizing: border-box;
+
+}
+.nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    color: #585858
+}
+.nav img{
+    width: 40px;
+    border-radius: 50%;}
+.main-container {
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+  color: #585858;
+}
+.greet{
+    margin: 50px 0;
+    font-size: 56px;
+    color: #c4c7c5;
+    font-weight: 500;
+    padding: 0 20px;
+}
+.greet span{
+    background: -webkit-linear-gradient(16deg, #4b90ff, #ff5546);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.cards{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    padding: 15px;
+    padding:20px;
+}
+.card{
+    height: 200px;
+    padding: 15px;
+    background-color:#f0f4f9;
+    border-radius: 10px;
+    Position: relative;
+    cursor: pointer;
+    margin: 10px;
+
+}
+.card img{
+    width:35px;
+    padding: 5px;
+    position: absolute;
+    background-color: white;
+    border-radius: 20px;
+    bottom: 10px;
+    right: 10px;
+}
+.card p{
+    color: #585858;
+    font-size: 17px;
+}
+.card:hover{
+    background-color: #dfe4f5;
+}
+.main-bottom{
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  max-width: 900px;
+  padding: 0 20px;
+  margin: auto;
+
+}
+.search-box{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background-color: #f0f4f9;
+    padding: 10px 20px;
+    border-radius: 50px;
+}
+.search-box img{
+    width: 24px;
+    cursor: pointer;
+}
+.search-box input{
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    padding: 18px;
+}
+.search-icons{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.bottom-info{
+    font-size: 13px;
+    margin: 15px auto;
+    text-align: center;
+    font-weight: 300;
+}
+.result{
+    padding: 0px 5px;
+    max-height: 70vh;
+    overflow-y: scroll;
+}
+.result::-webkit-scrollbar{
+    display: none;
+}
+.result-title{
+    margin: 40px 0;
+    display: flex;
+    gap: 20px;
+}
+.result img{
+    width: 40px;
+    border-radius: 50%;
+}
+.result-data{
+    display:flex;
+    align-items: start;
+    gap: 20px;
+}
+.loader{
+    width:100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.loader hr{
+    border-radius: 4px;
+    border:none;
+    background-color: #f6f7f8;
+    background: linear-gradient(to right, #9ed7ff , #ffffff , #9ed7ff );
+    background-size: 200% 100%;
+    height: 20px;
+    animation: loader 3s infinite;
+}
+@keyframes loader{
+    0%{
+        background-position: -800px;
+    }
+    100%{
+        background-position: 800px 0;
+    }
+}
+.result-data p {
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.result-data p b {
+  font-weight: 700;
+  color: #000;
+}
+@media (max-width: 600px) {
+  .main {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 150px;
+  }
+
+  .nav {
+    padding: 15px;
+  }
+
+  .nav img {
+    width: 34px;
+  }
+
+  .main-container {
+    width: 100%;
+    padding: 0 10px;
+  }
+
+  .greet {
+    margin: 30px 0;
+    padding: 0 10px;
+    font-size: 38px;
+    line-height: 1.2;
+  }
+
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .card {
+    height: 155px;
+    margin: 0;
+    padding: 12px;
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .card img {
+    width: 30px;
+    bottom: 8px;
+    right: 8px;
+  }
+
+  .main-bottom {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 10px;
+    background-color: white;
+    z-index: 10;
+  }
+
+  .search-box {
+    gap: 8px;
+    padding: 6px 12px;
+  }
+
+  .search-box input {
+    min-width: 0;
+    padding: 12px 5px;
+    font-size: 14px;
+  }
+
+  .search-icons {
+    gap: 8px;
+  }
+
+  .search-box img {
+    width: 21px;
+  }
+
+  .bottom-info {
+    font-size: 11px;
+    margin: 8px auto 0;
+  }
+
+  .result-data {
+    gap: 10px;
+  }
+
+  .result-data p {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+/* ===== الصور والصوت ===== */
+.attach-preview {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 10px 10px;
+}
+.attach-preview img {
+  display: block;
+  height: 70px;
+  max-width: 140px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid #dfe4f5;
+}
+.attach-preview button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: #585858;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.notice {
+  margin: 0 0 10px 10px;
+  font-size: 13px;
+  color: #b3261e;
+}
+.result .result-image {
+  display: block;
+  width: auto;
+  max-width: min(280px, 70%);
+  max-height: 240px;
+  border-radius: 12px;
+  object-fit: cover;
+  margin: -20px 0 30px 60px;
+}
+.search-box img.recording {
+  background: #fde8e8;
+  border-radius: 50%;
+  animation: mic-pulse 1.2s infinite;
+}
+.search-box img.transcribing {
+  opacity: 0.4;
+  cursor: wait;
+}
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px #fde8e8; }
+  50% { box-shadow: 0 0 0 9px #fde8e8; }
+}
+
+/* قائمة الحساب */
+.account {
+    position: relative;
+}
+.account > img {
+    cursor: pointer;
+}
+.account-menu {
+    position: absolute;
+    right: 0;
+    top: 50px;
+    min-width: 200px;
+    padding: 16px;
+    background-color: #f0f4f9;
+    border-radius: 15px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    z-index: 10;
+}
+.account-name {
+    font-weight: 500;
+}
+.account-email {
+    font-size: 14px;
+    margin-bottom: 12px;
+    word-break: break-all;
+}
+.account-menu button {
+    width: 100%;
+    border: none;
+    padding: 10px;
+    border-radius: 50px;
+    background-color: white;
+    color: #585858;
+    font-size: 15px;
+    cursor: pointer;
+}
+.account-menu button:hover {
+    background-color: #dfe4f5;
+}
