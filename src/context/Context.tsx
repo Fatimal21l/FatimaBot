@@ -1,16 +1,18 @@
-import { createContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import runChat, { getHistory, getMe, historyImageUrl, login as apiLogin, logout as apiLogout, signup as apiSignup } from "../config/gemini";
 import { friendlyMessage } from "../utils/errors";
-
-export const Context = createContext();
+import { Context } from "./AppContext";
+import type { ContextValue } from "./AppContext";
+import type { AttachedImage, ChatItem, User } from "../types";
 
 // نمنع أي كود HTML يجي داخل الرد من التنفيذ (حماية)
-const escapeHtml = (text) =>
+const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // نفس طريقتك: ** تصير خط عريض، و * تصير سطر جديد
-const formatResponse = (response) => {
-  let responseArray = escapeHtml(response).split("**");
+const formatResponse = (response: string): string => {
+  const responseArray = escapeHtml(response).split("**");
   let newResponse = "";
 
   for (let i = 0; i < responseArray.length; i++) {
@@ -24,19 +26,19 @@ const formatResponse = (response) => {
   return newResponse.split("*").join("</br>");
 };
 
-const ContextProvider = (props) => {
-  const [user, setUser] = useState(null); // { name, email } أو null لو ما سجلت دخول
+const ContextProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null); // { name, email } أو null لو ما سجلت دخول
   const [authReady, setAuthReady] = useState(false); // خلصنا نسأل السيرفر "مين أنت؟"
   const [input, setInput] = useState("");
   const [recentPrompt, setRecentPrompt] = useState("");
-  const [prevPrompts, setPrevPrompts] = useState([]);
+  const [prevPrompts, setPrevPrompts] = useState<ChatItem[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resultData, setResultData] = useState("");
-  const [image, setImage] = useState(null); // الصورة المرفقة قبل الإرسال { mime, data, preview }
-  const [resultImage, setResultImage] = useState(null); // الصورة المعروضة مع السؤال
+  const [image, setImage] = useState<AttachedImage | null>(null); // الصورة المرفقة قبل الإرسال { mime, data, preview }
+  const [resultImage, setResultImage] = useState<string | null>(null); // الصورة المعروضة مع السؤال
 
-  const timers = useRef([]); // مؤقتات الكتابة التدريجية
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]); // مؤقتات الكتابة التدريجية
   const lastRequest = useRef(0); // عشان نتجاهل الردود القديمة
 
   // أول ما تفتح الصفحة: نسأل السيرفر هل أنت مسجل دخول (الكوكي)
@@ -70,11 +72,11 @@ const ContextProvider = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const login = async (email, password) => {
+  const login = async (email: string, password: string) => {
     const data = await apiLogin(email, password);
     setUser(data.user);
   };
-  const signup = async (name, email, password) => {
+  const signup = async (name: string, email: string, password: string) => {
     const data = await apiSignup(name, email, password);
     setUser(data.user);
   };
@@ -93,7 +95,7 @@ const ContextProvider = (props) => {
     timers.current = [];
   };
 
-  const delayPara = (index, nextWord) => {
+  const delayPara = (index: number, nextWord: string) => {
     const id = setTimeout(function () {
       setResultData((prev) => prev + nextWord);
     }, 75 * index);
@@ -108,7 +110,7 @@ const ContextProvider = (props) => {
   };
 
   // لما تضغط على محادثة قديمة من القائمة: نعرضها من الداتا بيس بدون ما نرسل لـ Gemini
-  const showSaved = (item) => {
+  const showSaved = (item: ChatItem) => {
     stopTyping();
 
     setRecentPrompt(item.prompt);
@@ -119,7 +121,7 @@ const ContextProvider = (props) => {
     setShowResult(true);
   };
 
-  const onSent = async (prompt) => {
+  const onSent = async (prompt?: string) => {
     const sentImage = image;
     // لو أرسلت صورة بدون كتابة، نسأل عنها سؤال عام
     const currentPrompt = (prompt || input).trim() || (sentImage ? "Describe this image." : "");
@@ -148,7 +150,7 @@ const ContextProvider = (props) => {
       setInput("");
       setImage(null);
 
-      let newResponseArray = formatResponse(saved.response).split(" ");
+      const newResponseArray = formatResponse(saved.response).split(" ");
 
       for (let i = 0; i < newResponseArray.length; i++) {
         const nextWord = newResponseArray[i];
@@ -163,17 +165,15 @@ const ContextProvider = (props) => {
     setLoading(false);
   };
 
-  const contextValue = {
+  const contextValue: ContextValue = {
     user,
     authReady,
     login,
     signup,
     logout,
     prevPrompts,
-    setPrevPrompts,
     onSent,
     showSaved,
-    setRecentPrompt,
     recentPrompt,
     showResult,
     loading,
@@ -188,7 +188,7 @@ const ContextProvider = (props) => {
 
   return (
     <Context.Provider value={contextValue}>
-      {props.children}
+      {children}
     </Context.Provider>
   );
 };

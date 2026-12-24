@@ -1,13 +1,14 @@
-import React, { useContext, useState } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import './Auth.css'
-import { Context } from '../../context/Context'
+import { useAppContext } from '../../context/AppContext'
 import { friendlyMessage } from '../../utils/errors'
 
 // صفحة الدخول وإنشاء الحساب (نفس الصفحة، زر يبدّل بينهم)
 const Auth = () => {
-  const { login, signup } = useContext(Context)
+  const { login, signup } = useAppContext()
 
-  const [mode, setMode] = useState('login') // login | signup
+  const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,7 +17,7 @@ const Auth = () => {
 
   const isSignup = mode === 'signup'
 
-  const submit = async (e) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (busy) return
     setError('')

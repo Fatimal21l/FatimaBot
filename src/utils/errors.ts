@@ -2,5 +2,5 @@
 // أي خطأ ثاني غير متوقع يطلع للمستخدم رسالة عامة بدل التفاصيل التقنية.
 export class AppError extends Error {}
 
-export const friendlyMessage = (err) =>
-  err instanceof AppError ? err.message : "Something went wrong. Please try again.";
+export const friendlyMessage = (err: unknown): string =>
+  err instanceof AppError ? err.message : "Something went wrong. Please try again."

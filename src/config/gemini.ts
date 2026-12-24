@@ -2,9 +2,11 @@
 // وهو اللي عنده المفتاح ويحفظ المحادثات في الداتا بيس.
 // الدخول يتم بكوكي (session) يحطه السيرفر ويرسله المتصفح تلقائياً مع كل طلب.
 import { AppError } from "../utils/errors";
+import type { ChatItem, MediaPayload, User } from "../types";
 
-async function request(path, options = {}) {
-    let res;
+// T = شكل البيانات الي نتوقع نرجّعها. كل دالة تحدد T حقها.
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    let res: Response;
     try {
         res = await fetch("/api" + path, {
             ...options,
@@ -14,7 +16,8 @@ async function request(path, options = {}) {
         throw new AppError("Can't reach the server. Please check your connection and try again.");
     }
 
-    const data = await res.json().catch(() => ({}));
+    // السيرفر يرجع إما البيانات أو { error: "..." }
+    const data = (await res.json().catch(() => ({}))) as T & { error?: string };
     if (!res.ok) {
         // الجلسة انتهت (وما هي صفحة الدخول نفسها): نخلي التطبيق يرجّع المستخدم لصفحة الدخول
         if (res.status === 401 && !path.startsWith("/auth/")) {
@@ -28,14 +31,14 @@ async function request(path, options = {}) {
 /* ---------- الحساب ---------- */
 
 // رقم المتصفح القديم (من النسخة قبل الحسابات): نرسله مرة وحدة عشان تنتقل محادثاتك القديمة لحسابك
-function oldBrowserId() {
+function oldBrowserId(): string | undefined {
     try {
         return localStorage.getItem("userId") || undefined;
     } catch {
         return undefined;
     }
 }
-function forgetOldBrowserId() {
+function forgetOldBrowserId(): void {
     try {
         localStorage.removeItem("userId");
     } catch {
@@ -45,11 +48,11 @@ function forgetOldBrowserId() {
 
 // مين مسجل دخول؟ يرجع { user: { name, email } } أو { user: null }
 export function getMe() {
-    return request("/auth/me");
+    return request<{ user: User | null }>("/auth/me");
 }
 
-export async function signup(name, email, password) {
-    const data = await request("/auth/signup", {
+export async function signup(name: string, email: string, password: string) {
+    const data = await request<{ user: User }>("/auth/signup", {
         method: "POST",
         body: JSON.stringify({ name, email, password, claimId: oldBrowserId() }),
     });
@@ -57,8 +60,8 @@ export async function signup(name, email, password) {
     return data;
 }
 
-export async function login(email, password) {
-    const data = await request("/auth/login", {
+export async function login(email: string, password: string) {
+    const data = await request<{ user: User }>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password, claimId: oldBrowserId() }),
     });
@@ -67,28 +70,28 @@ export async function login(email, password) {
 }
 
 export function logout() {
-    return request("/auth/logout", { method: "POST", body: "{}" });
+    return request<{ ok: boolean }>("/auth/logout", { method: "POST", body: "{}" });
 }
 
 /* ---------- المحادثات ---------- */
 
 // يرسل السؤال (ومعه صورة اختيارياً) ويرجع { id, response }
-async function runChat(prompt, image) {
+async function runChat(prompt: string, image?: MediaPayload | null) {
     const body = { prompt, image: image ? { mime: image.mime, data: image.data } : undefined };
-    return request("/chat", { method: "POST", body: JSON.stringify(body) });
+    return request<{ id: number; response: string }>("/chat", { method: "POST", body: JSON.stringify(body) });
 }
 
 // يرجع المحادثات المحفوظة [{ id, prompt, response, hasImage }]
 export function getHistory() {
-    return request("/history");
+    return request<ChatItem[]>("/history");
 }
 
 // يحوّل تسجيل صوتي { mime, data } إلى نص: يرجع { text }
-export function transcribe(audio) {
-    return request("/transcribe", { method: "POST", body: JSON.stringify({ audio }) });
+export function transcribe(audio: MediaPayload) {
+    return request<{ text: string }>("/transcribe", { method: "POST", body: JSON.stringify({ audio }) });
 }
 
 // رابط صورة محادثة محفوظة. المتصفح يرسل كوكي الدخول مع الصورة، فما أحد يشوف صورك غيرك.
-export const historyImageUrl = (id) => `/api/history/${id}/image`;
+export const historyImageUrl = (id: number) => `/api/history/${id}/image`;
 
 export default runChat;

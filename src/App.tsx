@@ -1,11 +1,10 @@
-import { useContext } from 'react';
 import Sidebar from './component/Sidebar/Sidebar';
 import Main from './component/Main/Main';
 import Auth from './component/Auth/Auth';
-import { Context } from './context/Context';
+import { useAppContext } from './context/AppContext';
 
 const App = () => {
-  const { user, authReady } = useContext(Context);
+  const { user, authReady } = useAppContext();
 
   // لين نعرف هل أنت مسجل دخول أو لا، ما نعرض شي (عشان ما تومض صفحة الدخول)
   if (!authReady) return null;

@@ -1,16 +1,17 @@
 // تجهيز الصورة والصوت قبل إرسالهم للسيرفر.
 import { AppError } from "./errors";
+import type { AttachedImage, MediaPayload } from "../types";
 
 /* ================= الصورة ================= */
 
 const MAX_IMAGE_SIDE = 1280; // نصغّر الصورة الكبيرة عشان ترسل بسرعة وما تستهلك كثير
 
 // ياخذ ملف صورة، ويرجع { mime, data (base64), preview (للعرض) }
-export async function prepareImage(file) {
+export async function prepareImage(file: File): Promise<AttachedImage> {
   if (!file.type.startsWith("image/")) throw new AppError("Please choose an image file.");
   if (file.size > 15 * 1024 * 1024) throw new AppError("That image is too large (max 15 MB).");
 
-  let bitmap;
+  let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
@@ -23,6 +24,7 @@ export async function prepareImage(file) {
   canvas.height = Math.round(bitmap.height * scale);
 
   const ctx = canvas.getContext("2d");
+  if (!ctx) throw new AppError("Couldn't process that image. Please try a different one.");
   ctx.fillStyle = "#fff"; // خلفية بيضاء للصور الشفافة (PNG)
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
@@ -34,15 +36,21 @@ export async function prepareImage(file) {
 
 /* ================= الصوت ================= */
 
+// التسجيل الجاري: stop يوقفه، و done يرجع الصوت جاهز للإرسال
+export interface Recording {
+  stop: () => void;
+  done: Promise<MediaPayload>;
+}
+
 // يبدأ التسجيل. يرجع { stop, done }:
 //   stop()  → يوقف التسجيل
 //   done    → وعد (Promise) يكتمل لما يوقف التسجيل، ويرجع { mime: "audio/wav", data }
-export async function startRecording(maxSeconds = 60) {
+export async function startRecording(maxSeconds = 60): Promise<Recording> {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
     throw new AppError("Voice recording isn't supported in this browser.");
   }
 
-  let stream;
+  let stream: MediaStream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
@@ -50,17 +58,19 @@ export async function startRecording(maxSeconds = 60) {
   }
 
   const recorder = new MediaRecorder(stream);
-  const chunks = [];
-  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (e) => {
+    if (e.data.size) chunks.push(e.data);
+  };
 
-  const stopped = new Promise((resolve) => {
+  const stopped = new Promise<Blob>((resolve) => {
     recorder.onstop = () => {
       stream.getTracks().forEach((t) => t.stop()); // نطفي الميكروفون
       resolve(new Blob(chunks, { type: recorder.mimeType }));
     };
   });
 
-  let timer;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const stop = () => {
     clearTimeout(timer);
     if (recorder.state === "recording") recorder.stop();
@@ -74,9 +84,11 @@ export async function startRecording(maxSeconds = 60) {
 
 // المتصفحات تسجل بصيغ مختلفة (webm/mp4)، فنحوّلها لـ WAV (16 كيلوهرتز، قناة وحدة)
 // لأنها صيغة يدعمها Gemini رسمياً وحجمها صغير.
-async function blobToWav(blob) {
+async function blobToWav(blob: Blob): Promise<MediaPayload> {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    // سفاري القديم اسمه webkitAudioContext (مو موجود في أنواع TypeScript، فنعرّفه بنفسنا)
+    const AudioCtx =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AudioCtx();
     const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
     ctx.close();
@@ -99,9 +111,9 @@ async function blobToWav(blob) {
 }
 
 // يكتب ملف WAV (هيدر 44 بايت + العينات) ويرجعه كنص base64
-function encodeWav(samples, rate) {
+function encodeWav(samples: Float32Array, rate: number): string {
   const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
-  const write = (offset, text) => [...text].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
+  const write = (offset: number, text: string) => [...text].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
 
   write(0, "RIFF");
   view.setUint32(4, 36 + samples.length * 2, true);

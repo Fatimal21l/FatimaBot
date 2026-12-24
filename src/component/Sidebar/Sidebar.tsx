@@ -1,12 +1,12 @@
-import React, { useState, useContext } from 'react'
+import { useState } from 'react'
 import './Sidebar.css'
 import { assets } from '../../assets/assets'
-import { Context } from '../../context/Context'
+import { useAppContext } from '../../context/AppContext'
 
 const Sidebar = () => {
   const [extended, setExtended] = useState(false)
 
-  const { prevPrompts, showSaved, newChat } = useContext(Context)
+  const { prevPrompts, showSaved, newChat } = useAppContext()
 
   return (
     <div className="sidebar">
@@ -28,13 +28,13 @@ const Sidebar = () => {
             <p className="recent-title">Recent</p>
 
             {prevPrompts.map((item) => {
-            return (
-              <div onClick={() => showSaved(item)} className="recent-entry" key={item.id}>
-                <img src={assets.message_icon} alt="" />
-                <p>{item.prompt.slice(0, 18)}...</p>
-              </div>
-            )
-          })}
+              return (
+                <div onClick={() => showSaved(item)} className="recent-entry" key={item.id}>
+                  <img src={assets.message_icon} alt="" />
+                  <p>{item.prompt.slice(0, 18)}...</p>
+                </div>
+              )
+            })}
           </div>
         ) : null}
       </div>
