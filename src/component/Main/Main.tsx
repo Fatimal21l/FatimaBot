@@ -88,7 +88,7 @@ const Main = () => {
       <div className="nav">
         <p>Gemini</p>
         <div className="account">
-          <img src={ assets.chatBot} alt="Account" onClick={() => setMenuOpen((v) => !v)} />
+          <img src={assets.chatBot} alt="Account" onClick={() => setMenuOpen((v) => !v)} />
           {menuOpen && (
             <div className="account-menu">
               <p className="account-name">{user.name}</p>
@@ -145,7 +145,7 @@ const Main = () => {
             )}
 
             <div className="result-data">
-              <img src={assets.gemini_icon} alt="Gemini" />
+              <img src={assets.chatBot} alt="Gemini" />
 
               {loading ? (
                 <div className="loader">

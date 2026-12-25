@@ -41,7 +41,7 @@ const Auth = () => {
   return (
     <div className="auth">
       <form className="auth-card" onSubmit={submit}>
-        <p className="auth-brand">Gemini</p>
+        <p className="auth-brand">FatemaBot</p>
         <h1 className="auth-title">
           <span>{isSignup ? 'Create your account' : 'Welcome back'}</span>
         </h1>

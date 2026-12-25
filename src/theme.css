@@ -1,0 +1,117 @@
+/* ===== الثيمات: غيّري data-theme في index.html (slate | lavender | night) ===== */
+
+html[data-theme="slate"] {
+  --bg-from: #e9edf4;
+  --bg-to: #dde4ef;
+  --sidebar: #d3dbe8;
+  --text: #333b4d;
+  --text-strong: #111827;
+  --muted: #8b95a9;
+  --card: #f6f8fb;
+  --card-hover: #e4eaf6;
+  --chip: #e2e8f2;
+  --chip-hover: #c9d3e4;
+  --shadow: rgba(51, 70, 110, 0.14);
+  --greet-from: #3454d1;
+  --greet-to: #7c4dd6;
+  --bubble-user: #3454d1;
+  --bubble-user-text: #ffffff;
+  --bubble-bot: #cfd7e5;
+  --bubble-bot-text: #28303f;
+  --icon-filter: none;
+  --icon-bg: var(--chip);
+}
+
+html[data-theme="lavender"] {
+  --bg-from: #f3f0fc;
+  --bg-to: #e9e4f8;
+  --sidebar: #e0daf3;
+  --text: #3b3355;
+  --text-strong: #1c1632;
+  --muted: #9a92b8;
+  --card: #fbfaff;
+  --card-hover: #eee9fc;
+  --chip: #e7e1f8;
+  --chip-hover: #d6cdf1;
+  --shadow: rgba(109, 91, 208, 0.16);
+  --greet-from: #6d5bd0;
+  --greet-to: #c05bd0;
+  --bubble-user: #6d5bd0;
+  --bubble-user-text: #ffffff;
+  --bubble-bot: #e4def5;
+  --bubble-bot-text: #2d2548;
+  --icon-filter: none;
+  --icon-bg: var(--chip);
+}
+
+html[data-theme="night"] {
+  --bg-from: #11141d;
+  --bg-to: #1a2030;
+  --sidebar: #0d1017;
+  --text: #dfe5f2;
+  --text-strong: #ffffff;
+  --muted: #7b869f;
+  --card: #1f2638;
+  --card-hover: #2a3350;
+  --chip: #262e45;
+  --chip-hover: #323c5a;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --greet-from: #7aa2ff;
+  --greet-to: #b794f6;
+  --bubble-user: #3b63e8;
+  --bubble-user-text: #ffffff;
+  --bubble-bot: #262e45;
+  --bubble-bot-text: #e6ebf7;
+  --icon-filter: invert(1);
+  --icon-bg: #d1c8ac; /* يتحول بعد الـ invert إلى لون داكن */
+}
+
+html[data-theme] body {
+  background: linear-gradient(160deg, var(--bg-from), var(--bg-to));
+  background-attachment: fixed;
+}
+html[data-theme] .sidebar { background-color: var(--sidebar); }
+html[data-theme] .nav,
+html[data-theme] .main-container,
+html[data-theme] .bottom-info { color: var(--text); }
+html[data-theme] .greet { color: var(--muted); }
+html[data-theme] .greet span {
+  background: linear-gradient(16deg, var(--greet-from), var(--greet-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-theme] .card,
+html[data-theme] .search-box,
+html[data-theme] .account-menu {
+  background-color: var(--card);
+  box-shadow: 0 2px 12px var(--shadow);
+}
+html[data-theme] .card:hover { background-color: var(--card-hover); }
+html[data-theme] .card p,
+html[data-theme] .search-box input,
+html[data-theme] .account-menu { color: var(--text); }
+html[data-theme] .card img { background-color: var(--icon-bg); }
+html[data-theme] .card img,
+html[data-theme] .sidebar img,
+html[data-theme] .search-box img,
+html[data-theme] .nav .menu { filter: var(--icon-filter); }
+html[data-theme] .account img,
+html[data-theme] .result img { filter: none; }
+html[data-theme] .new-chat { background-color: var(--chip); color: var(--text); }
+html[data-theme] .recent-entry { color: var(--text); }
+html[data-theme] .recent-entry:hover,
+html[data-theme] .bottom-item:hover { background-color: var(--chip-hover); }
+html[data-theme] .result-title p {
+  background: var(--bubble-user);
+  color: var(--bubble-user-text);
+}
+html[data-theme] .result-data p {
+  background: var(--bubble-bot);
+  color: var(--bubble-bot-text);
+}
+html[data-theme] .result-data p b { color: var(--text-strong); }
+html[data-theme] .account-menu button {
+  background-color: var(--chip);
+  color: var(--text);
+}
+html[data-theme] .account-menu button:hover { background-color: var(--chip-hover); }

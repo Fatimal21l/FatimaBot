@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  color: #585858;
+  color: #dfe5f2;
 }
 .auth-card {
   width: 100%;
@@ -14,7 +14,8 @@
   flex-direction: column;
   gap: 14px;
   padding: 36px 30px;
-  background-color: #f0f4f9;
+  background-color: #1f2638;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
   border-radius: 20px;
 }
 .auth-brand {
@@ -23,10 +24,10 @@
 .auth-title {
   font-size: 34px;
   font-weight: 500;
-  color: #c4c7c5;
+  color: #7b869f;
 }
 .auth-title span {
-  background: -webkit-linear-gradient(16deg, #4b90ff, #ff5546);
+  background: -webkit-linear-gradient(16deg, #7aa2ff, #b794f6);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -35,19 +36,19 @@
   margin-bottom: 6px;
 }
 .auth-card input {
-  background-color: white;
+  background-color: #11141d;
   border: 2px solid transparent;
   outline: none;
   padding: 14px 20px;
   border-radius: 50px;
   font-size: 16px;
-  color: #585858;
+  color: #dfe5f2;
 }
 .auth-card input:focus {
-  border-color: #4b90ff;
+  border-color: #7aa2ff;
 }
 .auth-card button {
-  background-color: #4b90ff;
+  background-color: #3b63e8;
   color: white;
   border: none;
   padding: 14px;
@@ -56,14 +57,14 @@
   cursor: pointer;
 }
 .auth-card button:hover {
-  background-color: #3b7de6;
+  background-color: #3454d1;
 }
 .auth-card button:disabled {
   opacity: 0.6;
   cursor: default;
 }
 .auth-error {
-  color: #d93025;
+  color: #ff8a80;
   font-size: 15px;
   padding: 0 10px;
 }
@@ -72,7 +73,7 @@
   font-size: 15px;
 }
 .auth-switch span {
-  color: #4b90ff;
+  color: #7aa2ff;
   cursor: pointer;
 }
 .auth-switch span:hover {

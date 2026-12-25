@@ -3,13 +3,14 @@
   display: inline-flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #f0f4f9;
+  background-color: #0d1017;
   padding: 20px 15px;
   
 }
 
 .sidebar img {
   width: 20px;
+  filter: invert(1); /* الأيقونات سودا، فنقلبها لبيضا */
 }
 
 .sidebar .menu {
@@ -26,10 +27,10 @@
   align-items: center;
   gap: 10px;
   padding: 10px 15px;
-  background-color: #e6eaf1;
+  background-color: #262e45;
   border-radius: 50px;
   font-size: 14px;
-  color: grey;
+  color: #dfe5f2;
   cursor: pointer;
 
 }
@@ -43,7 +44,7 @@
 .recent-title {
   margin-bottom: 20px;
   margin-top: 30px;
- 
+  color: #7b869f;
 }
 
 .recent-entry {
@@ -53,12 +54,12 @@
   padding: 10px;
   padding-right: 40px;
   border-radius: 50px;
-  color: #555;
+  color: #dfe5f2;
   cursor: pointer;
 }
 
  .recent-entry:hover {
-  background-color: #e2e6eb;
+  background-color: #323c5a;
 }
 
 
@@ -75,5 +76,5 @@
 }
 
 .bottom-item:hover {
-  background-color: #e2e6eb;
+  background-color: #323c5a;
 }

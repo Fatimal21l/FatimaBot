@@ -11,7 +11,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px;
-    color: #585858
+    color: #dfe5f2
 }
 .nav img{
     width: 40px;
@@ -20,17 +20,17 @@
   width: 100%;
   max-width: 900px;
   margin: auto;
-  color: #585858;
+  color: #dfe5f2;
 }
 .greet{
     margin: 50px 0;
     font-size: 56px;
-    color: #c4c7c5;
+    color: #7b869f;
     font-weight: 500;
     padding: 0 20px;
 }
 .greet span{
-    background: -webkit-linear-gradient(16deg, #4b90ff, #ff5546);
+    background: -webkit-linear-gradient(16deg, #7aa2ff, #b794f6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -43,28 +43,31 @@
 .card{
     height: 200px;
     padding: 15px;
-    background-color:#f0f4f9;
+    background-color: #1f2638;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     border-radius: 10px;
     Position: relative;
     cursor: pointer;
     margin: 10px;
+
 
 }
 .card img{
     width:35px;
     padding: 5px;
     position: absolute;
-    background-color: white;
+    background-color: #d1c8ac; /* يتحول بعد invert لـ #2e3753 */
+    filter: invert(1); /* الأيقونات سودا، فنقلبها لبيضا */
     border-radius: 20px;
     bottom: 10px;
     right: 10px;
 }
 .card p{
-    color: #585858;
+    color: #dfe5f2;
     font-size: 17px;
 }
 .card:hover{
-    background-color: #dfe4f5;
+    background-color: #2a3350;
 }
 .main-bottom{
   position: absolute;
@@ -80,13 +83,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    background-color: #f0f4f9;
+    background-color: #1f2638;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     padding: 10px 20px;
     border-radius: 50px;
 }
 .search-box img{
     width: 24px;
     cursor: pointer;
+    filter: invert(1);
 }
 .search-box input{
     flex: 1;
@@ -95,6 +100,7 @@
     outline: none;
     font-size: 16px;
     padding: 18px;
+    color: #dfe5f2;
 }
 .search-icons{
     display: flex;
@@ -139,7 +145,7 @@
     border-radius: 4px;
     border:none;
     background-color: #f6f7f8;
-    background: linear-gradient(to right, #9ed7ff , #ffffff , #9ed7ff );
+    background: linear-gradient(to right, #3b4a7a, #1f2638, #3b4a7a);
     background-size: 200% 100%;
     height: 20px;
     animation: loader 3s infinite;
@@ -160,7 +166,7 @@
 
 .result-data p b {
   font-weight: 700;
-  color: #000;
+  color: #fff;
 }
 @media (max-width: 600px) {
   .main {
@@ -218,7 +224,7 @@
     bottom: 0;
     width: 100%;
     padding: 10px;
-    background-color: white;
+    background-color: #11141d;
     z-index: 10;
   }
 
@@ -267,7 +273,7 @@
   max-width: 140px;
   border-radius: 12px;
   object-fit: cover;
-  border: 1px solid #dfe4f5;
+  border: 1px solid #2a3350;
 }
 .attach-preview button {
   position: absolute;
@@ -286,7 +292,7 @@
 .notice {
   margin: 0 0 10px 10px;
   font-size: 13px;
-  color: #b3261e;
+  color: #ff8a80;
 }
 .result .result-image {
   display: block;
@@ -298,7 +304,7 @@
   margin: -20px 0 30px 60px;
 }
 .search-box img.recording {
-  background: #fde8e8;
+  background: #b5e0da; /* يتحول بعد invert لأحمر داكن */
   border-radius: 50%;
   animation: mic-pulse 1.2s infinite;
 }
@@ -307,8 +313,8 @@
   cursor: wait;
 }
 @keyframes mic-pulse {
-  0%, 100% { box-shadow: 0 0 0 4px #fde8e8; }
-  50% { box-shadow: 0 0 0 9px #fde8e8; }
+  0%, 100% { box-shadow: 0 0 0 4px #b5e0da; }
+  50% { box-shadow: 0 0 0 9px #b5e0da; }
 }
 
 /* قائمة الحساب */
@@ -324,7 +330,8 @@
     top: 50px;
     min-width: 200px;
     padding: 16px;
-    background-color: #f0f4f9;
+    background-color: #1f2638;
+    color: #dfe5f2;
     border-radius: 15px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     z-index: 10;
@@ -342,11 +349,37 @@
     border: none;
     padding: 10px;
     border-radius: 50px;
-    background-color: white;
-    color: #585858;
+    background-color: #262e45;
+    color: #dfe5f2;
     font-size: 15px;
     cursor: pointer;
 }
 .account-menu button:hover {
-    background-color: #dfe4f5;
+    background-color: #323c5a;
+}
+
+/* ===== فقاعات المحادثة ===== */
+.result-title img,
+.result-data img {
+  flex-shrink: 0; /* عشان الأيقونة ما تنضغط وتصير بيضاوية */
+  height: 40px;
+}
+.result-title p {
+  background: #3b63e8;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 20px 20px 20px 6px;
+  max-width: 75%;
+  font-size: 16px;
+  line-height: 1.6;
+  align-self: center;
+  word-break: break-word;
+}
+.result-data p {
+  background: #262e45;
+  color: #e6ebf7;
+  padding: 14px 20px;
+  border-radius: 20px 20px 20px 6px;
+  max-width: 85%;
+  word-break: break-word;
 }

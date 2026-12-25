@@ -19,3 +19,9 @@
         opacity: 1;
     }
 }
+
+body {
+    background: linear-gradient(160deg, #11141d 0%, #1a2030 100%);
+    background-attachment: fixed;
+    color-scheme: dark; /* شريط التمرير ومربعات الإدخال تصير داكنة */
+}
