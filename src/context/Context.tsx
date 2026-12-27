@@ -10,7 +10,6 @@ import type { AttachedImage, ChatItem, User } from "../types";
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// نفس طريقتك: ** تصير خط عريض، و * تصير سطر جديد
 const formatResponse = (response: string): string => {
   const responseArray = escapeHtml(response).split("**");
   let newResponse = "";
