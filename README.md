@@ -5,8 +5,11 @@ An AI chat app with user accounts, saved conversations, image input and voice in
 > The Gemini API key lives only on the server. It is never sent to the browser.
 
  Add your own screenshots to a docs/ folder, then uncomment:
-![Home](docs/Home.jpeg),![Home](docs/WebChatPage.png)
-![Chat](docs/Chat.jpeg),![Chat](docs/WebHomePage.png)
+![Home](docs/Home.jpeg)
+![Chat](docs/Chat.jpeg)
+![Home](docs/WebChatPage.png)
+![Chat](docs/WebHomePage.png)
+
 
 
 ## Features
