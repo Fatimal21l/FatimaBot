@@ -30,43 +30,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 /* ---------- الحساب ---------- */
 
-// رقم المتصفح القديم (من النسخة قبل الحسابات): نرسله مرة وحدة عشان تنتقل محادثاتك القديمة لحسابك
-function oldBrowserId(): string | undefined {
-    try {
-        return localStorage.getItem("userId") || undefined;
-    } catch {
-        return undefined;
-    }
-}
-function forgetOldBrowserId(): void {
-    try {
-        localStorage.removeItem("userId");
-    } catch {
-        /* لا شيء */
-    }
-}
-
 // مين مسجل دخول؟ يرجع { user: { name, email } } أو { user: null }
 export function getMe() {
     return request<{ user: User | null }>("/auth/me");
 }
 
-export async function signup(name: string, email: string, password: string) {
-    const data = await request<{ user: User }>("/auth/signup", {
+export function signup(name: string, email: string, password: string) {
+    return request<{ user: User }>("/auth/signup", {
         method: "POST",
-        body: JSON.stringify({ name, email, password, claimId: oldBrowserId() }),
+        body: JSON.stringify({ name, email, password }),
     });
-    forgetOldBrowserId();
-    return data;
 }
 
-export async function login(email: string, password: string) {
-    const data = await request<{ user: User }>("/auth/login", {
+export function login(email: string, password: string) {
+    return request<{ user: User }>("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password, claimId: oldBrowserId() }),
+        body: JSON.stringify({ email, password }),
     });
-    forgetOldBrowserId();
-    return data;
 }
 
 export function logout() {
