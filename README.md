@@ -4,13 +4,17 @@ An AI chat app with user accounts, saved conversations, image input and voice in
 
 > The Gemini API key lives only on the server. It is never sent to the browser.
 
- Add your own screenshots to a docs/ folder, then uncomment:
-![Home](docs/Home.jpeg)
-![Chat](docs/Chat.jpeg)
-![Home](docs/WebChatPage.png)
-![Chat](docs/WebHomePage.png)
+## Screenshots
 
+**Desktop**
 
+![Desktop home](docs/WebHomePage.png)
+![Desktop chat](docs/WebChatPage.png)
+
+**Mobile**
+
+![Mobile home](docs/Home.jpeg)
+![Mobile chat](docs/Chat.jpeg)
 
 ## Features
 
@@ -47,7 +51,7 @@ Open http://localhost:5173. The database file is created automatically at `data/
 
 | Variable | Description | Default |
 |---|---|---|
-| `GEMINI_API_KEY` | Your Gemini API key (required) | – |
+| `GEMINI_API_KEY` | Your Gemini API key (required) | none |
 | `GEMINI_MODEL` | Gemini model name | see `.env.example` |
 | `PORT` | Server port | `3001` |
 | `HOST` | Server host (use `0.0.0.0` in production) | `127.0.0.1` |
@@ -79,14 +83,13 @@ scripts/dev.js           Runs server and client with one command
 
 ## Security
 
-- Passwords are hashed with **scrypt** and a random salt; comparison uses `timingSafeEqual`, and a dummy hash is used for unknown emails to avoid revealing which accounts exist.
-- Sessions use a random token in an **HttpOnly, SameSite=Lax** cookie (`Secure` on HTTPS). Only the SHA-256 hash of the token is stored in the database.
-- **Rate limiting** on login, signup and chat (in memory). The client IP is read from the right side of `X-Forwarded-For`, so a spoofed header cannot bypass the limit.
-- Security headers on every response: `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and HSTS over HTTPS.
-- POST requests must be `application/json` (blocks cross-site form posts), with request body size limits.
-- Uploaded images are validated by **magic bytes**, not just the declared type, and image downloads are restricted to the owner of the conversation.
-- Model output is HTML-escaped before it is rendered.
-- Error messages shown to users are generic; details stay in the server log.
+- **Passwords** are never stored as plain text. They are hashed with scrypt and a random salt.
+- **Sessions** use a random token in an HttpOnly cookie. Only a hash of the token is stored in the database.
+- **Rate limiting** on login, signup and chat to slow down brute-force attempts.
+- **Security headers** on every response (CSP, X-Frame-Options and others).
+- **Uploads:** images are checked by their real file signature, and only the owner can download them.
+- **Output:** model replies are HTML-escaped before they are rendered.
+- **Secrets:** the API key stays in `.env` on the server and is never committed.
 
 ## Deployment notes
 
@@ -103,4 +106,4 @@ The app is a long-running Node server with a SQLite file, so it needs a host tha
 
 ## License
 
-MIT (add a `LICENSE` file if you want to publish under this license).
+MIT
