@@ -86,7 +86,7 @@ const Main = () => {
   return (
     <div className="main">
       <div className="nav">
-        <p>Gemini</p>
+        <p>FatimaBot</p>
         <div className="account">
           <img src={assets.chatBot} alt="Account" onClick={() => setMenuOpen((v) => !v)} />
           {menuOpen && (
@@ -145,7 +145,7 @@ const Main = () => {
             )}
 
             <div className="result-data">
-              <img src={assets.chatBot} alt="Gemini" />
+              <img src={assets.chatBot} alt="Bot" />
 
               {loading ? (
                 <div className="loader">
@@ -214,7 +214,7 @@ const Main = () => {
           </div>
 
           <p className="bottom-info">
-            Gemini may display inaccurate info, including false news and images.
+            FatimaBot may display inaccurate info, including false news and images.
           </p>
         </div>
       </div>
