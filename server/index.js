@@ -1,4 +1,4 @@
-// السيرفر: يحفظ المحادثات في SQLite ويكلم Gemini API.
+// السيرفر: يحفظ المحادثات في SQLite ويكلم Gemini.
 // المفتاح موجود هنا فقط (في ملف .env) وما يوصل للمتصفح أبداً.
 
 import { createServer } from "node:http";
@@ -79,6 +79,12 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_history_user ON history (user_id, id);
 `);
 
+// ترقية (migration): لو عندك داتا بيس قديمة من النسخة السابقة وما فيها أعمدة الصورة،
+// نضيفها بدون ما نمسح أي بيانات.
+const columns = db.prepare("PRAGMA table_info(history)").all().map((c) => c.name);
+if (!columns.includes("image")) db.exec("ALTER TABLE history ADD COLUMN image BLOB");
+if (!columns.includes("image_mime")) db.exec("ALTER TABLE history ADD COLUMN image_mime TEXT");
+
 /* ---- الحسابات والجلسات ---- */
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -105,6 +111,8 @@ const selectSessionUser = db.prepare(
   `SELECT u.id, u.name, u.email, s.expires_at FROM sessions s
    JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
 );
+// نقل محادثات المتصفح القديمة (قبل وجود الحسابات) لحساب جديد
+const claimHistory = db.prepare("UPDATE history SET user_id = ? WHERE user_id = ?");
 
 // آخر 50 محادثة لهذا الشخص، الأحدث أول. الصورة نفسها ما نرجعها هنا (ثقيلة)، بس نقول هل فيه صورة.
 const selectHistory = db.prepare(
@@ -132,7 +140,7 @@ const safetySettings = [
 async function askGemini(parts, emptyMessage = MSG_GENERIC) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
-    console.error("GEMINI_API_KEY is missing. Add it to the .env file and restart the server.");
+    console.error("❌ GEMINI_API_KEY is missing. Add it to the .env file and restart the server.");
     throw new UserError(503, MSG_GENERIC);
   }
 
@@ -149,12 +157,12 @@ async function askGemini(parts, emptyMessage = MSG_GENERIC) {
       signal: AbortSignal.timeout(60_000),
     });
   } catch (err) {
-    console.error("Could not reach Gemini:", err.message);
+    console.error("❌ Could not reach Gemini:", err.message);
     throw new UserError(502, MSG_GENERIC);
   }
 
   if (!res.ok) {
-    console.error(`Gemini returned ${res.status}:`, (await res.text()).slice(0, 500));
+    console.error(`❌ Gemini returned ${res.status}:`, (await res.text()).slice(0, 500));
     throw new UserError(res.status === 429 ? 429 : 502, res.status === 429 ? MSG_BUSY : MSG_GENERIC);
   }
 
@@ -164,7 +172,7 @@ async function askGemini(parts, emptyMessage = MSG_GENERIC) {
 
   if (!text.trim()) {
     const blocked = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason === "SAFETY";
-    console.error("Gemini returned no text:", JSON.stringify(data).slice(0, 300));
+    console.error("⚠️ Gemini returned no text:", JSON.stringify(data).slice(0, 300));
     throw new UserError(blocked ? 422 : 502, blocked ? MSG_BLOCKED : emptyMessage);
   }
   return text;
@@ -336,6 +344,13 @@ function checkCredentials(body, { withName }) {
   return { email, password, name };
 }
 
+// لو المتصفح عنده محادثات قديمة (من قبل الحسابات) ننقلها لهذا الحساب
+function claimOldHistory(claimId, user) {
+  if (typeof claimId === "string" && /^[a-zA-Z0-9-]{16,64}$/.test(claimId)) {
+    claimHistory.run(ownerKey(user), claimId);
+  }
+}
+
 /* ============ الواجهة (للتشغيل النهائي بعد npm run build) ============ */
 
 const DIST = join(ROOT, "dist");
@@ -391,6 +406,7 @@ const server = createServer(async (req, res) => {
       } catch {
         throw new UserError(409, MSG_EMAIL_TAKEN); // أحد سجل بنفس اللحظة
       }
+      claimOldHistory(body.claimId, user);
       startSession(req, res, user.id);
       return send(res, 200, { user: { name, email } });
     }
@@ -403,6 +419,7 @@ const server = createServer(async (req, res) => {
       const row = selectUserByEmail.get(email);
       const ok = await verifyPassword(password, row ? row.password_hash : DUMMY_HASH);
       if (!row || !ok) throw new UserError(401, MSG_BAD_LOGIN); // نفس الرسالة في الحالتين
+      claimOldHistory(body.claimId, row);
       startSession(req, res, row.id);
       return send(res, 200, { user: { name: row.name, email: row.email } });
     }
@@ -484,12 +501,12 @@ const server = createServer(async (req, res) => {
     return serveFrontend(res, pathname);
   } catch (err) {
     if (err instanceof UserError) return send(res, err.status, { error: err.message });
-    console.error("Unexpected error:", err);
+    console.error("❌ Unexpected error:", err);
     return send(res, 500, { error: MSG_GENERIC });
   }
 });
 
 server.listen(PORT, HOST, () => {
   console.log(`Server ready on http://${HOST}:${PORT}`);
-  if (!process.env.GEMINI_API_KEY) console.warn("GEMINI_API_KEY is not set. Add it to .env, then restart.");
+  if (!process.env.GEMINI_API_KEY) console.warn("⚠️  GEMINI_API_KEY is not set. Add it to .env, then restart.");
 });
